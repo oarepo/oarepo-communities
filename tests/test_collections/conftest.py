@@ -58,6 +58,7 @@ def app_config(app_config: dict[str, Any]) -> dict[str, Any]:
     """Configure collections for tests: enable the feature, pin the slug and limits."""
     app_config["COLLECTIONS_COMMUNITY_SLUG"] = COLLECTIONS_COMMUNITY_SLUG
     app_config["COMMUNITIES_COLLECTIONS_ENABLED"] = True
+    app_config["COLLECTIONS_GLOBAL_ENABLED"] = True
     app_config["COLLECTIONS_MAX_DEPTH"] = 1
     app_config["COLLECTIONS_MAX_TREES"] = 10
     app_config["COLLECTIONS_MAX_COLLECTIONS_PER_TREE"] = 100
