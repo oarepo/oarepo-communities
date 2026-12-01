@@ -223,8 +223,6 @@ def collection_detail(tree_slug: str, collection_slug: str) -> ResponseReturnVal
     if community is None:
         return abort(404)
 
-    g._menu_kwargs = {**(getattr(g, "_menu_kwargs", None) or {}), "pid_value": community.slug}  # noqa: SLF001
-
     community_result = current_communities.service.result_item(
         current_communities.service,
         identity=g.identity,
