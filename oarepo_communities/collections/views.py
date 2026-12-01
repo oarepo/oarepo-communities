@@ -3,10 +3,11 @@
 
 """UI blueprint for the "global" collections pages.
 
-Registers:
+Registers (only when ``COMMUNITIES_COLLECTIONS_ENABLED`` and
+``COLLECTIONS_GLOBAL_ENABLED`` are truthy):
 
 * ``/<prefix>``                                 — grid of every collection tree on the
-                                                ``"global"`` holder community.
+                                                holder community (``COLLECTIONS_COMMUNITY_SLUG``).
 * ``/<prefix>/<tree_slug>/<collection_slug>``   — per-collection search page using
                                                 the ``invenio-app-rdm-collections-search.js``
                                                 bundle against the collection's records
@@ -60,8 +61,9 @@ def create_blueprint(app: Flask) -> Blueprint:
         url_prefix=app.config.get("COLLECTIONS_UI_URL_PREFIX", DEFAULT_URL_PREFIX),
         template_folder="templates",
     )
-    blueprint.add_url_rule("", view_func=browse_collections)
-    blueprint.add_url_rule("/<tree_slug>/<collection_slug>", view_func=collection_detail)
+    if app.config.get("COMMUNITIES_COLLECTIONS_ENABLED", False) and app.config.get("COLLECTIONS_GLOBAL_ENABLED", False):
+        blueprint.add_url_rule("", view_func=browse_collections)
+        blueprint.add_url_rule("/<tree_slug>/<collection_slug>", view_func=collection_detail)
     return blueprint
 
 
@@ -79,11 +81,11 @@ def finalize_app(app: Flask) -> None:
 def _init_menu(app: Flask) -> None:
     """Register the top-level ``Collections`` menu item, visible conditionally.
 
-    The item is shown whenever ``COMMUNITIES_COLLECTIONS_ENABLED`` is truthy
-    and ``COLLECTIONS_COMMUNITY_SLUG`` equals ``"global"``
-    (see :func:`_collections_menu_visible`). Visibility is not gated on the
-    holder community existing or having any collections; if those are missing
-    the tab simply leads to an empty browse page.
+    The item is shown whenever ``COMMUNITIES_COLLECTIONS_ENABLED`` and
+    ``COLLECTIONS_GLOBAL_ENABLED`` are truthy and the community given by
+    ``COLLECTIONS_COMMUNITY_SLUG`` exists (see :func:`_collections_menu_visible`).
+    Visibility is not gated on the community having any collections; if it has
+    none, the tab leads to an empty browse page.
     """
     with app.app_context():
         current_menu.submenu("main.collections").register(
@@ -97,12 +99,14 @@ def _init_menu(app: Flask) -> None:
 def _collections_menu_visible() -> bool:
     """Return True if the Collections menu item should render.
 
-    Requires ``COMMUNITIES_COLLECTIONS_ENABLED`` to be truthy and
-    ``COLLECTIONS_COMMUNITY_SLUG`` to equal ``"global"``.
+    Requires ``COMMUNITIES_COLLECTIONS_ENABLED`` and ``COLLECTIONS_GLOBAL_ENABLED``
+    to be truthy and a community with ``COLLECTIONS_COMMUNITY_SLUG`` to exist.
     """
     config = current_app.config
     return bool(
-        config.get("COMMUNITIES_COLLECTIONS_ENABLED", False) and config.get("COLLECTIONS_COMMUNITY_SLUG") == "global"
+        config.get("COMMUNITIES_COLLECTIONS_ENABLED", False)
+        and config.get("COLLECTIONS_GLOBAL_ENABLED", False)
+        and _resolve_collections_community() is not None
     )
 
 
@@ -171,14 +175,14 @@ def _register_collection_search_result_item(ui_overrides: Any, schema: str, comp
 def _resolve_collections_community() -> Community | None:
     """Return the community record acting as the collections namespace or None."""
     from invenio_communities.communities.records.api import Community
-    from invenio_pidstore.errors import PIDDoesNotExistError
+    from invenio_pidstore.errors import PIDDeletedError, PIDDoesNotExistError
 
     slug = current_app.config.get("COLLECTIONS_COMMUNITY_SLUG")
     if not slug:
         return None
     try:
         return cast("Community", Community.pid.resolve(slug))
-    except PIDDoesNotExistError:
+    except PIDDoesNotExistError, PIDDeletedError:
         return None
 
 
