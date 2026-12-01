@@ -16,8 +16,9 @@ These tests cover:
   a subcollection there ANDs its query with the parent's across communities;
 * **any other community**: a collection on it still returns only its own
   community's records matching its query, so the skip does not leak elsewhere;
-* **feature disabled**: with ``COLLECTIONS_COMMUNITY_SLUG = None`` the
-  configured community behaves like any other and is filtered by community;
+* **feature disabled**: with ``COLLECTIONS_GLOBAL_ENABLED = False`` or
+  ``COLLECTIONS_COMMUNITY_SLUG = None`` the configured community behaves
+  like any other and is filtered by community;
 * **permissions**: the cross-community search still applies the caller's
   read permissions, so an anonymous user does not see restricted records.
 
@@ -341,4 +342,56 @@ def test_collection_search_respects_read_permissions(
     assert public["id"] in anonymous_hits, "An anonymous user must see the public cross-community record."
     assert restricted["id"] not in anonymous_hits, (
         "An anonymous user must not see a restricted record — the global search must not bypass read permissions."
+    )
+
+
+def test_global_enabled_false_disables_filter_skip(
+    app,
+    communities_model,
+    community_owner,
+    other_community: Community,
+    collection_with_query: dict[str, Any],
+    published_record_with_community_factory: CreateCommunityRecordFn,
+    set_app_config_fn_scoped,
+    search_clear,
+) -> None:
+    """Setting ``COLLECTIONS_GLOBAL_ENABLED`` to ``False`` turns the skip off.
+
+    Setup:
+      * ``collection_with_query`` = tree + collection on the
+        ``COLLECTIONS_COMMUNITY_SLUG`` community.
+      * A record matching the collection query is published into
+        ``other_community``.
+
+    Expectations:
+      * With the flag enabled, the collection returns the record (sanity check).
+      * With the flag disabled, the slug is still configured, but the
+        collection filters by its own community like any other, so the record
+        is excluded.
+    """
+    matching = published_record_with_community_factory(
+        community_owner.identity,
+        str(other_community.id),
+        additional_data={"metadata": {"title": COLLECTION_MARKER_TITLE}},
+    )
+
+    communities_model.Record.index.refresh()
+
+    def search() -> set[str]:
+        return _hit_ids(
+            current_community_collections_service.search_collection_records(
+                system_identity, collection_with_query["id"]
+            )
+        )
+
+    assert matching["id"] in search(), (
+        "With COLLECTIONS_GLOBAL_ENABLED on, the collection on the holder "
+        "community must return the cross-community record."
+    )
+
+    set_app_config_fn_scoped({"COLLECTIONS_GLOBAL_ENABLED": False})
+
+    assert matching["id"] not in search(), (
+        "With COLLECTIONS_GLOBAL_ENABLED off, the holder community must not "
+        "skip the community filter, even though the slug is still set."
     )

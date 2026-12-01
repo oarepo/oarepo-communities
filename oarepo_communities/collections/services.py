@@ -39,7 +39,7 @@ class GlobalCollectionsRecordsService(OARepoCommunityRecordsService):
     ) -> RecordList:
         """Search a community's records, unscoped for the global-collections community."""
         slug = current_app.config.get("COLLECTIONS_COMMUNITY_SLUG")
-        if slug is not None:
+        if slug and current_app.config.get("COLLECTIONS_GLOBAL_ENABLED", False):
             community = self.community_cls.pid.resolve(community_id)
             if community.slug == slug:
                 return current_rdm_records_service.search(

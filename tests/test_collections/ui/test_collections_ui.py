@@ -17,8 +17,8 @@ Asserts real properties of the rendered pages:
 * an unknown tree or an unknown collection in an existing tree returns 404;
 * the ``main.collections`` menu item registered in ``finalize_app`` links to
   the browse page; it is visible while the feature is enabled and hidden when
-  ``COMMUNITIES_COLLECTIONS_ENABLED`` is off or ``COLLECTIONS_COMMUNITY_SLUG``
-  is ``None``;
+  ``COMMUNITIES_COLLECTIONS_ENABLED`` or ``COLLECTIONS_GLOBAL_ENABLED`` is off,
+  or no community with ``COLLECTIONS_COMMUNITY_SLUG`` exists;
 * with ``COLLECTIONS_COMMUNITY_SLUG = None`` the browse page renders empty and
   a collection detail page returns 404;
 * a subcollection is listed under its parent on the browse page, and its
@@ -133,12 +133,14 @@ def test_unknown_collection_in_existing_tree_returns_404(
     assert resp.status_code == 404
 
 
-def test_menu_item_is_visible_when_flag_enabled(app: Flask) -> None:
+def test_menu_item_is_visible_when_flag_enabled(
+    app: Flask,
+    collections_community: Community,
+) -> None:
     """The Collections menu item is registered, links to the browse page and is visible.
 
-    ``_collections_menu_visible`` requires ``COMMUNITIES_COLLECTIONS_ENABLED``
-    to be truthy and ``COLLECTIONS_COMMUNITY_SLUG`` to equal ``"global"``.
-    It does not check whether the community exists or holds any collections.
+    ``_collections_menu_visible`` requires ``COMMUNITIES_COLLECTIONS_ENABLED`` and
+    ``COLLECTIONS_GLOBAL_ENABLED`` to be truthy and a community with ``COLLECTIONS_COMMUNITY_SLUG`` to exist.
     """
     with app.test_request_context("/"):
         item = current_menu.submenu("main.collections")
@@ -190,6 +192,29 @@ def test_pages_are_empty_when_collections_community_slug_is_none(
 
     resp = client.get(f"/collections/{TREE_SLUG}/{COLLECTION_SLUG}")
     assert resp.status_code == 404
+
+
+def test_menu_item_is_hidden_when_global_collections_disabled(
+    app: Flask,
+    set_app_config_fn_scoped,
+) -> None:
+    """With ``COLLECTIONS_GLOBAL_ENABLED = False`` the menu item is hidden."""
+    set_app_config_fn_scoped({"COLLECTIONS_GLOBAL_ENABLED": False})
+    with app.test_request_context("/"):
+        item = current_menu.submenu("main.collections")
+        assert item.url == "/collections"
+        assert item.visible is False
+
+
+def test_menu_item_is_hidden_when_collections_community_does_not_exist(
+    app: Flask,
+    set_app_config_fn_scoped,
+) -> None:
+    """A slug pointing to a non-existent community hides the menu item."""
+    set_app_config_fn_scoped({"COLLECTIONS_COMMUNITY_SLUG": "does-not-exist"})
+    with app.test_request_context("/"):
+        item = current_menu.submenu("main.collections")
+        assert item.visible is False
 
 
 def test_browse_page_without_collections_shows_empty_state(
