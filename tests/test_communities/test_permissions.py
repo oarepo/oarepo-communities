@@ -155,7 +155,7 @@ def test_record_owners_in_record_community_needs(
         community_get_or_create_in_default_workflow,
         workflow="record_owner_in_record_community",
         urls=urls,
-        results=(200, 200, 200, 403),
+        results=(200, 200, 200, 404),
     )
 
 
@@ -178,7 +178,7 @@ def test_record_owners_in_default_record_community_needs(
         community_get_or_create_in_default_workflow,
         workflow="record_owner_in_default_record_community",
         urls=urls,
-        results=(200, 200, 403, 403),
+        results=(200, 200, 404, 404),
     )
 
 
