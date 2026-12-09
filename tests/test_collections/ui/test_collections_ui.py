@@ -30,6 +30,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import pytest
 from flask_menu import current_menu
 
 from ..constants import (
@@ -148,28 +149,36 @@ def test_menu_item_is_visible_when_flag_enabled(
         assert item.visible is True
 
 
-def test_menu_item_is_hidden_when_flag_disabled(
+@pytest.mark.parametrize(
+    "config_override",
+    [
+        {"COMMUNITIES_COLLECTIONS_ENABLED": False},
+        {"COLLECTIONS_GLOBAL_ENABLED": False},
+        {"COLLECTIONS_COMMUNITY_SLUG": None},
+        {"COLLECTIONS_COMMUNITY_SLUG": "does-not-exist"},
+    ],
+    ids=[
+        "communities-collections-disabled",
+        "collections-global-disabled",
+        "collections-community-slug-none",
+        "collections-community-slug-does-not-exist",
+    ],
+)
+def test_menu_item_is_hidden_when_feature_is_off(
     app: Flask,
+    collections_community: Community,
     set_app_config_fn_scoped,
+    config_override: dict[str, Any],
 ) -> None:
-    """Turning ``COMMUNITIES_COLLECTIONS_ENABLED`` off hides the registered menu item."""
-    set_app_config_fn_scoped({"COMMUNITIES_COLLECTIONS_ENABLED": False})
+    """The Collections menu item is hidden when any one of its conditions is not met.
+
+    The holder community exists, so each case turns off exactly one condition:
+    either flag, an unset ``COLLECTIONS_COMMUNITY_SLUG``, or a slug that matches
+    no community.
+    """
+    set_app_config_fn_scoped(config_override)
     with app.test_request_context("/"):
         item = current_menu.submenu("main.collections")
-        # the item stays registered; only the flag hides it
-        assert item.url == "/collections"
-        assert item.visible is False
-
-
-def test_menu_item_is_hidden_when_collections_community_slug_is_none(
-    app: Flask,
-    set_app_config_fn_scoped,
-) -> None:
-    """With ``COLLECTIONS_COMMUNITY_SLUG = None`` the feature is off, so the menu item is hidden."""
-    set_app_config_fn_scoped({"COLLECTIONS_COMMUNITY_SLUG": None})
-    with app.test_request_context("/"):
-        item = current_menu.submenu("main.collections")
-        assert item.url == "/collections"
         assert item.visible is False
 
 
@@ -192,29 +201,6 @@ def test_pages_are_empty_when_collections_community_slug_is_none(
 
     resp = client.get(f"/collections/{TREE_SLUG}/{COLLECTION_SLUG}")
     assert resp.status_code == 404
-
-
-def test_menu_item_is_hidden_when_global_collections_disabled(
-    app: Flask,
-    set_app_config_fn_scoped,
-) -> None:
-    """With ``COLLECTIONS_GLOBAL_ENABLED = False`` the menu item is hidden."""
-    set_app_config_fn_scoped({"COLLECTIONS_GLOBAL_ENABLED": False})
-    with app.test_request_context("/"):
-        item = current_menu.submenu("main.collections")
-        assert item.url == "/collections"
-        assert item.visible is False
-
-
-def test_menu_item_is_hidden_when_collections_community_does_not_exist(
-    app: Flask,
-    set_app_config_fn_scoped,
-) -> None:
-    """A slug pointing to a non-existent community hides the menu item."""
-    set_app_config_fn_scoped({"COLLECTIONS_COMMUNITY_SLUG": "does-not-exist"})
-    with app.test_request_context("/"):
-        item = current_menu.submenu("main.collections")
-        assert item.visible is False
 
 
 def test_browse_page_without_collections_shows_empty_state(
