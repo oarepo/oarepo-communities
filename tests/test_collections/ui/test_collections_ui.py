@@ -36,6 +36,7 @@ from flask_menu import current_menu
 from ..constants import (
     COLLECTION_SLUG,
     COLLECTION_TITLE,
+    COLLECTIONS_UI_URL,
     SUBCOLLECTION_SLUG,
     SUBCOLLECTION_TITLE,
     TREE_SLUG,
@@ -55,12 +56,14 @@ def test_browse_page_lists_the_collection(
     collection_with_query: dict[str, Any],
 ) -> None:
     """GET /collections renders the fixture tree + collection."""
-    resp = client.get("/collections")
+    resp = client.get(COLLECTIONS_UI_URL)
     assert resp.status_code == 200
     body = resp.data.decode()
     assert TREE_TITLE in body
     assert COLLECTION_TITLE in body
-    assert f'href="/collections/{TREE_SLUG}/{COLLECTION_SLUG}"' in body, "The collection must link to its detail page."
+    assert f'href="{COLLECTIONS_UI_URL}/{TREE_SLUG}/{COLLECTION_SLUG}"' in body, (
+        "The collection must link to its detail page."
+    )
 
 
 def test_collection_detail_search_app_targets_collection_records_api(
@@ -74,7 +77,7 @@ def test_collection_detail_search_app_targets_collection_records_api(
     (and thus applies the collection's query) instead of a generic records
     endpoint.
     """
-    resp = client.get(f"/collections/{TREE_SLUG}/{COLLECTION_SLUG}")
+    resp = client.get(f"{COLLECTIONS_UI_URL}/{TREE_SLUG}/{COLLECTION_SLUG}")
     assert resp.status_code == 200
     body = resp.data.decode()
     assert "data-invenio-search-config" in body, "The detail page must render the search app."
@@ -97,10 +100,10 @@ def test_collection_detail_breadcrumb_links_back_to_browse(
     menu also links to ``/collections``, so a plain ``href`` check would pass
     even without a breadcrumb.
     """
-    resp = client.get(f"/collections/{TREE_SLUG}/{COLLECTION_SLUG}")
+    resp = client.get(f"{COLLECTIONS_UI_URL}/{TREE_SLUG}/{COLLECTION_SLUG}")
     assert resp.status_code == 200
     body = resp.data.decode()
-    assert '<a class="section" href="/collections">' in body, (
+    assert f'<a class="section" href="{COLLECTIONS_UI_URL}">' in body, (
         "The breadcrumb must start with a link back to the browse page."
     )
     assert f'<span class="section active">{COLLECTION_TITLE}</span>' in body, (
@@ -117,7 +120,7 @@ def test_unknown_tree_returns_404(
     ``CollectionTree.resolve`` raises ``CollectionTreeNotFound``, which
     ``collection_detail`` turns into ``abort(404)``.
     """
-    resp = client.get(f"/collections/no-such-tree/{COLLECTION_SLUG}")
+    resp = client.get(f"{COLLECTIONS_UI_URL}/no-such-tree/{COLLECTION_SLUG}")
     assert resp.status_code == 404
 
 
@@ -130,7 +133,7 @@ def test_unknown_collection_in_existing_tree_returns_404(
     ``Collection.read`` raises ``CollectionNotFound``, which
     ``collection_detail`` turns into ``abort(404)``.
     """
-    resp = client.get(f"/collections/{TREE_SLUG}/no-such-collection")
+    resp = client.get(f"{COLLECTIONS_UI_URL}/{TREE_SLUG}/no-such-collection")
     assert resp.status_code == 404
 
 
@@ -145,7 +148,7 @@ def test_menu_item_is_visible_when_flag_enabled(
     """
     with app.test_request_context("/"):
         item = current_menu.submenu("main.collections")
-        assert item.url == "/collections"
+        assert item.url == COLLECTIONS_UI_URL
         assert item.visible is True
 
 
@@ -193,13 +196,13 @@ def test_pages_are_empty_when_collections_community_slug_is_none(
     """
     set_app_config_fn_scoped({"COLLECTIONS_COMMUNITY_SLUG": None})
 
-    resp = client.get("/collections")
+    resp = client.get(COLLECTIONS_UI_URL)
     assert resp.status_code == 200
     body = resp.data.decode()
     assert "No collections available." in body
     assert COLLECTION_TITLE not in body
 
-    resp = client.get(f"/collections/{TREE_SLUG}/{COLLECTION_SLUG}")
+    resp = client.get(f"{COLLECTIONS_UI_URL}/{TREE_SLUG}/{COLLECTION_SLUG}")
     assert resp.status_code == 404
 
 
@@ -208,7 +211,7 @@ def test_browse_page_without_collections_shows_empty_state(
     collections_community: Community,
 ) -> None:
     """The browse page renders an empty state when the community has no trees."""
-    resp = client.get("/collections")
+    resp = client.get(COLLECTIONS_UI_URL)
     assert resp.status_code == 200
     assert "No collections available." in resp.data.decode()
 
@@ -218,12 +221,12 @@ def test_browse_page_lists_the_subcollection(
     subcollection: dict[str, Any],
 ) -> None:
     """The browse page lists a subcollection under its parent with a link to its detail."""
-    resp = client.get("/collections")
+    resp = client.get(COLLECTIONS_UI_URL)
     assert resp.status_code == 200
     body = resp.data.decode()
     assert SUBCOLLECTION_TITLE in body
     # the template quotes child links with single quotes
-    assert f"href='/collections/{TREE_SLUG}/{SUBCOLLECTION_SLUG}'" in body, (
+    assert f"href='{COLLECTIONS_UI_URL}/{TREE_SLUG}/{SUBCOLLECTION_SLUG}'" in body, (
         "The subcollection must link to its detail page."
     )
 
@@ -237,10 +240,10 @@ def test_subcollection_detail_breadcrumb_and_search_app(
     ``breadcrumbs`` lists the ancestors followed by the collection itself, so
     the parent is rendered as a link and the subcollection as the active item.
     """
-    resp = client.get(f"/collections/{TREE_SLUG}/{SUBCOLLECTION_SLUG}")
+    resp = client.get(f"{COLLECTIONS_UI_URL}/{TREE_SLUG}/{SUBCOLLECTION_SLUG}")
     assert resp.status_code == 200
     body = resp.data.decode()
-    assert f'<a class="section" href="/collections/{TREE_SLUG}/{COLLECTION_SLUG}">' in body, (
+    assert f'<a class="section" href="{COLLECTIONS_UI_URL}/{TREE_SLUG}/{COLLECTION_SLUG}">' in body, (
         "The breadcrumb must link to the parent collection."
     )
     assert f'<span class="section active">{SUBCOLLECTION_TITLE}</span>' in body
