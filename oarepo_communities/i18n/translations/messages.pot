@@ -862,3 +862,27 @@ msgstr ""
 #: /home/ron/prace/oarepo-communities/oarepo_communities/ui/oarepo_communities/templates/oarepo/invenio_communities/details/about/index.html:36
 msgid "Opens in new tab"
 msgstr ""
+
+msgid "Your record will be submitted without any community."
+msgstr ""
+
+msgid "About"
+msgstr ""
+
+msgid "Curation policy"
+msgstr ""
+
+msgid "Select community"
+msgstr ""
+
+msgid "Choice is permanent once you select a community!"
+msgstr ""
+
+msgid "No community needed?"
+msgstr ""
+
+msgid "You can also continue without selecting any community."
+msgstr ""
+
+msgid "Continue without community"
+msgstr ""
