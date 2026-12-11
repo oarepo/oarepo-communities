@@ -1265,3 +1265,27 @@ msgstr "Spravovat komunitu"
 msgid ""
 "New request from '{user_name}' to join the community '{community_title}'"
 msgstr "Nová žádost '{user_name}' o přijetí do komunity '{community_title}'"
+
+msgid "Your record will be submitted without any community."
+msgstr "Váš záznam bude odeslán bez jakékoli komunity."
+
+msgid "About"
+msgstr "O komunitě"
+
+msgid "Curation policy"
+msgstr "Kurátorství"
+
+msgid "Select community"
+msgstr "Vyberte komunitu"
+
+msgid "Choice is permanent once you select a community!"
+msgstr "Volba je nevratná, jakmile vyberete komunitu!"
+
+msgid "No community needed?"
+msgstr "Nepotřebujete komunitu?"
+
+msgid "You can also continue without selecting any community."
+msgstr "Můžete také pokračovat bez výběru komunity."
+
+msgid "Continue without community"
+msgstr "Pokračovat bez komunity"
