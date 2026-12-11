@@ -11,9 +11,10 @@ import {
   Button,
   Divider,
   Header,
-  Message,
   Icon,
+  Message,
   MessageContent,
+  MessageHeader,
 } from "semantic-ui-react";
 import { i18next } from "@translations/oarepo_communities";
 import { CommunitySelectionSearch } from "@js/invenio_rdm_records";
@@ -85,26 +86,31 @@ export function CommunitySelectionComponent({
 
       <>
         <Divider />
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            gap: "1rem",
-            flexWrap: "wrap",
-          }}
-        >
-          <span>
-            {i18next.t("Or continue without selecting any community.")}
-          </span>
-
-          <Button
-            type="button"
-            size="tiny"
-            content={i18next.t("Continue without community")}
-            onClick={continueWithoutCommunity}
-          />
-        </div>
+        <Message>
+          <MessageHeader>{i18next.t("No community needed?")}</MessageHeader>
+          <MessageContent>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                gap: "1rem",
+                flexWrap: "wrap",
+              }}
+            >
+              {i18next.t(
+                "You can also continue without selecting any community.",
+              )}
+              <Button
+                type="button"
+                basic
+                size="tiny"
+                content={i18next.t("Continue without community")}
+                onClick={continueWithoutCommunity}
+              />
+            </div>
+          </MessageContent>
+        </Message>
       </>
     </CommunityContext.Provider>
   );
