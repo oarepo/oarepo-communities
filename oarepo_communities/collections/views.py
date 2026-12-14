@@ -262,5 +262,5 @@ def collection_detail(tree_slug: str, collection_slug: str) -> ResponseReturnVal
         collection=collection_ui,
         tree=collection._collection.collection_tree,  # noqa: SLF001 - same as invenio-app-rdm; CollectionItem has no public tree accessor
         logo=logo,
-        permissions=community_result.has_permissions_to(HEADER_PERMISSIONS),
+        permissions=community_result.has_permissions_to(list(HEADER_PERMISSIONS)),
     )
