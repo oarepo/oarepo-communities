@@ -138,11 +138,12 @@ export function CommunityInfo({ rorIconLink = "/static/images/ror-icon.svg" }) {
               className="flex align-items-center"
               style={{ gap: "1.5rem", flexWrap: "wrap" }}
             >
-              <span>
-                <Icon name="linkify" />
-                {metadata.website}
-              </span>
-
+              {metadata.website && (
+                <span>
+                  <Icon name="linkify" />
+                  {metadata.website}
+                </span>
+              )}
               {typeLabel && (
                 <span>
                   <Icon name="tag" />
