@@ -60,18 +60,6 @@ function sanitize(html) {
   return html ? sanitizeHtml(html, SANITIZE_OPTIONS) : "";
 }
 
-function isHttpUrl(string) {
-  let url;
-
-  try {
-    url = new URL(string);
-  } catch (_) {
-    return false;
-  }
-
-  return url.protocol === "http:" || url.protocol === "https:";
-}
-
 export function CommunityInfo({
   imagePlaceholderLink,
   rorIconLink = "/static/images/ror-icon.svg",
@@ -151,18 +139,11 @@ export function CommunityInfo({
               className="flex align-items-center"
               style={{ gap: "1.5rem", flexWrap: "wrap" }}
             >
-              {isHttpUrl(metadata.website) && (
-                <span>
-                  <Icon name="linkify" />
-                  <a
-                    href={metadata.website}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {metadata.website}
-                  </a>
-                </span>
-              )}
+              <span>
+                <Icon name="linkify" />
+                {metadata.website}
+              </span>
+
               {typeLabel && (
                 <span>
                   <Icon name="tag" />
