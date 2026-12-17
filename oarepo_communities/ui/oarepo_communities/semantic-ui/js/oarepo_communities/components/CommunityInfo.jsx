@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import sanitizeHtml from "sanitize-html";
 import { i18next } from "@translations/oarepo_communities";
 import { useSelector } from "react-redux";
@@ -67,16 +67,9 @@ export function CommunityInfo() {
   );
 
   const metadata = community?.metadata;
+  const curationPolicy = sanitize(metadata?.curation_policy);
+  const about = sanitize(metadata?.page || metadata?.description);
 
-  const curationPolicy = useMemo(
-    () => sanitize(metadata?.curation_policy),
-    [metadata?.curation_policy],
-  );
-
-  const about = useMemo(
-    () => sanitize(metadata?.page || metadata?.description),
-    [metadata?.page, metadata?.description],
-  );
   const [activeTab, setActiveTab] = useState(null);
 
   if (!community) {
