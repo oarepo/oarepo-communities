@@ -863,6 +863,9 @@ msgstr ""
 msgid "Opens in new tab"
 msgstr ""
 
+msgid "Search in my communities"
+msgstr ""
+
 msgid "Your record will be submitted without any community."
 msgstr ""
 

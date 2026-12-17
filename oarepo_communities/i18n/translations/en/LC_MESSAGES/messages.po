@@ -1170,6 +1170,9 @@ msgid ""
 "New request from '{user_name}' to join the community '{community_title}'"
 msgstr ""
 
+msgid "Search in my communities"
+msgstr ""
+
 msgid "Your record will be submitted without any community."
 msgstr ""
 
