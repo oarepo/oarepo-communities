@@ -5,7 +5,7 @@
  */
 
 import PropTypes from "prop-types";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { connect } from "react-redux";
 import {
   Button,
@@ -21,7 +21,7 @@ import { CommunitySelectionSearch } from "@js/invenio_rdm_records";
 import { CommunityContext } from "@js/invenio_rdm_records/src/deposit/components/CommunitySelectionModal/CommunityContext";
 
 export function CommunitySelectionComponent({
-  chosenCommunity = undefined,
+  community = undefined,
   userCommunitiesMemberships = undefined,
   displaySelected = false,
   onCommunityChange,
@@ -33,29 +33,15 @@ export function CommunitySelectionComponent({
   pagination = undefined,
   autofocus = undefined,
 }) {
-  const [localChosenCommunity, setLocalChosenCommunity] =
-    useState(chosenCommunity);
-
-  useEffect(() => {
-    setLocalChosenCommunity(chosenCommunity);
-  }, [chosenCommunity]);
-
   const contextValue = useMemo(
     () => ({
-      setLocalCommunity: (community) => {
-        onCommunityChange(community);
-        setLocalChosenCommunity(community);
-      },
-      getChosenCommunity: () => localChosenCommunity,
+      setLocalCommunity: (selectedCommunity) =>
+        onCommunityChange(selectedCommunity),
+      getChosenCommunity: () => community,
       userCommunitiesMemberships: userCommunitiesMemberships ?? {},
       displaySelected,
     }),
-    [
-      localChosenCommunity,
-      onCommunityChange,
-      userCommunitiesMemberships,
-      displaySelected,
-    ],
+    [community, onCommunityChange, userCommunitiesMemberships, displaySelected],
   );
 
   const continueWithoutCommunity = () => onCommunityChange(null);
@@ -117,7 +103,7 @@ export function CommunitySelectionComponent({
 }
 
 CommunitySelectionComponent.propTypes = {
-  chosenCommunity: PropTypes.object,
+  community: PropTypes.object,
   userCommunitiesMemberships: PropTypes.object,
   displaySelected: PropTypes.bool,
   onCommunityChange: PropTypes.func.isRequired,
@@ -131,6 +117,7 @@ CommunitySelectionComponent.propTypes = {
 };
 
 const mapStateToProps = (state) => ({
+  community: state.deposit.editorState.selectedCommunity,
   userCommunitiesMemberships: state.deposit.config.user_communities_memberships,
 });
 

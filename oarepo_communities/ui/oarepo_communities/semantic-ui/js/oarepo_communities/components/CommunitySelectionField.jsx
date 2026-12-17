@@ -23,7 +23,6 @@ const myApiConfigs = {
 
 function CommunitySelectionFieldComponent({
   changeSelectedCommunity,
-  community = undefined,
   record,
   readOnly = false,
   overriddenComponents = undefined,
@@ -34,7 +33,6 @@ function CommunitySelectionFieldComponent({
 
   return (
     <CommunitySelection
-      chosenCommunity={community}
       onCommunityChange={changeSelectedCommunity}
       displaySelected
       record={record}
@@ -45,16 +43,11 @@ function CommunitySelectionFieldComponent({
 }
 
 CommunitySelectionFieldComponent.propTypes = {
-  community: PropTypes.object,
   changeSelectedCommunity: PropTypes.func.isRequired,
   record: PropTypes.object.isRequired,
   readOnly: PropTypes.bool,
   overriddenComponents: PropTypes.object,
 };
-
-const mapStateToProps = (state) => ({
-  community: state.deposit.editorState.selectedCommunity,
-});
 
 const mapDispatchToProps = (dispatch) => ({
   changeSelectedCommunity: (community) =>
@@ -62,6 +55,6 @@ const mapDispatchToProps = (dispatch) => ({
 });
 
 export const CommunitySelectionField = connect(
-  mapStateToProps,
+  null,
   mapDispatchToProps,
 )(CommunitySelectionFieldComponent);
