@@ -4,7 +4,7 @@ import { changeSelectedCommunity as changeSelectedCommunityAction } from "@js/in
 import { CommunitySelection } from "./CommunitySelection";
 import { CommunityInfo } from "./CommunityInfo";
 
-function CommunityHeaderComponent({
+function CommunitySelectionFieldComponent({
   changeSelectedCommunity,
   community = undefined,
   record,
@@ -28,7 +28,7 @@ function CommunityHeaderComponent({
   );
 }
 
-CommunityHeaderComponent.propTypes = {
+CommunitySelectionFieldComponent.propTypes = {
   community: PropTypes.object,
   changeSelectedCommunity: PropTypes.func.isRequired,
   record: PropTypes.object.isRequired,
@@ -46,7 +46,7 @@ const mapDispatchToProps = (dispatch) => ({
     dispatch(changeSelectedCommunityAction(community)),
 });
 
-export const CommunityHeader = connect(
+export const CommunitySelectionField = connect(
   mapStateToProps,
   mapDispatchToProps,
-)(CommunityHeaderComponent);
+)(CommunitySelectionFieldComponent);
