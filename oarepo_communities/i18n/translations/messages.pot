@@ -866,7 +866,7 @@ msgstr ""
 msgid "Search in my communities"
 msgstr ""
 
-msgid "Your record will be submitted without any community."
+msgid "Your record will be submitted as an individual deposit and will not belong to any community."
 msgstr ""
 
 msgid "About"

@@ -78,7 +78,7 @@ export function CommunityInfo() {
         info
         icon="info circle"
         content={i18next.t(
-          "Your record will be submitted without any community.",
+          "Your record will be submitted as an individual deposit and will not belong to any community.",
         )}
       />
     );
