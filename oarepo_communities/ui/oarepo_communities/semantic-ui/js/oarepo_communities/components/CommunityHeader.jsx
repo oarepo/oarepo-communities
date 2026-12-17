@@ -1,6 +1,6 @@
 import PropTypes from "prop-types";
 import { connect } from "react-redux";
-import { changeSelectedCommunity } from "@js/invenio_rdm_records/src/deposit/state/actions";
+import { changeSelectedCommunity as changeSelectedCommunityAction } from "@js/invenio_rdm_records/src/deposit/state/actions";
 import { CommunitySelection } from "./CommunitySelection";
 import { CommunityInfo } from "./CommunityInfo";
 
@@ -43,7 +43,7 @@ const mapStateToProps = (state) => ({
 
 const mapDispatchToProps = (dispatch) => ({
   changeSelectedCommunity: (community) =>
-    dispatch(changeSelectedCommunity(community)),
+    dispatch(changeSelectedCommunityAction(community)),
 });
 
 export const CommunityHeader = connect(
