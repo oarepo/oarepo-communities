@@ -1,5 +1,4 @@
 import React, { useMemo, useState } from "react";
-import PropTypes from "prop-types";
 import sanitizeHtml from "sanitize-html";
 import { i18next } from "@translations/oarepo_communities";
 import { useSelector } from "react-redux";
@@ -60,7 +59,7 @@ function sanitize(html) {
   return html ? sanitizeHtml(html, SANITIZE_OPTIONS) : "";
 }
 
-export function CommunityInfo({ rorIconLink = "/static/images/ror-icon.svg" }) {
+export function CommunityInfo() {
   const imagePlaceholderLink = "/static/images/square-placeholder.png";
 
   const community = useSelector(
@@ -162,7 +161,7 @@ export function CommunityInfo({ rorIconLink = "/static/images/ror-icon.svg" }) {
                       aria-label="ROR"
                     >
                       <img
-                        src={rorIconLink}
+                        src="/static/images/ror-icon.svg"
                         alt="ROR"
                         className="inline-id-icon ml-5"
                         style={{ height: "1em" }}
@@ -201,7 +200,3 @@ export function CommunityInfo({ rorIconLink = "/static/images/ror-icon.svg" }) {
     </Container>
   );
 }
-
-CommunityInfo.propTypes = {
-  rorIconLink: PropTypes.string,
-};
