@@ -7,14 +7,13 @@ import { CommunityInfo } from "./CommunityInfo";
 function CommunityHeaderComponent({
   changeSelectedCommunity,
   community = undefined,
-  imagePlaceholderLink,
   record,
   readOnly = false,
   apiConfigs = undefined,
   overriddenComponents = undefined,
 }) {
   if (readOnly) {
-    return <CommunityInfo imagePlaceholderLink={imagePlaceholderLink} />;
+    return <CommunityInfo />;
   }
 
   return (
@@ -30,7 +29,6 @@ function CommunityHeaderComponent({
 }
 
 CommunityHeaderComponent.propTypes = {
-  imagePlaceholderLink: PropTypes.string.isRequired,
   community: PropTypes.object,
   changeSelectedCommunity: PropTypes.func.isRequired,
   record: PropTypes.object.isRequired,

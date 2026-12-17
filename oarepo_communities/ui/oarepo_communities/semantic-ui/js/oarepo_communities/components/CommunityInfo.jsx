@@ -60,10 +60,9 @@ function sanitize(html) {
   return html ? sanitizeHtml(html, SANITIZE_OPTIONS) : "";
 }
 
-export function CommunityInfo({
-  imagePlaceholderLink,
-  rorIconLink = "/static/images/ror-icon.svg",
-}) {
+export function CommunityInfo({ rorIconLink = "/static/images/ror-icon.svg" }) {
+  const imagePlaceholderLink = "/static/images/square-placeholder.png";
+
   const community = useSelector(
     (state) => state.deposit.editorState.selectedCommunity,
   );
@@ -203,6 +202,5 @@ export function CommunityInfo({
 }
 
 CommunityInfo.propTypes = {
-  imagePlaceholderLink: PropTypes.string.isRequired,
   rorIconLink: PropTypes.string,
 };
