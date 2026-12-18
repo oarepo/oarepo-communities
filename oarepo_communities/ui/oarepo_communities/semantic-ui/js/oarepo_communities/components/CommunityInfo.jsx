@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 CESNET z.s.p.o.
+// SPDX-License-Identifier: MIT
+
 import React, { useState } from "react";
 import sanitizeHtml from "sanitize-html";
 import { i18next } from "@translations/oarepo_communities";

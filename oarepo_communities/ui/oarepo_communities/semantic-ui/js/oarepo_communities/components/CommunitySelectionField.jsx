@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 CESNET z.s.p.o.
+// SPDX-License-Identifier: MIT
+
 import PropTypes from "prop-types";
 import { connect } from "react-redux";
 import { changeSelectedCommunity as changeSelectedCommunityAction } from "@js/invenio_rdm_records/src/deposit/state/actions";

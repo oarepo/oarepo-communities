@@ -1,8 +1,5 @@
-/*
- * SPDX-FileCopyrightText: 2020-2023 CERN.
- * SPDX-FileCopyrightText: 2026 CESNET z.s.p.o.
- * SPDX-License-Identifier: MIT
- */
+// SPDX-FileCopyrightText: 2026 CESNET z.s.p.o.
+// SPDX-License-Identifier: MIT
 
 import PropTypes from "prop-types";
 import { useMemo } from "react";
