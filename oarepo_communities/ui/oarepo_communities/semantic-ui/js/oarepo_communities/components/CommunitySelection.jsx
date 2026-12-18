@@ -7,6 +7,7 @@
 import PropTypes from "prop-types";
 import { useMemo } from "react";
 import { connect } from "react-redux";
+import { i18next } from "@translations/oarepo_communities";
 import {
   Button,
   Divider,
@@ -20,15 +21,30 @@ import { i18next } from "@translations/oarepo_communities";
 import { CommunitySelectionSearch } from "@js/invenio_rdm_records";
 import { CommunityContext } from "@js/invenio_rdm_records/src/deposit/components/CommunitySelectionModal/CommunityContext";
 
+// `myApiConfigs` is a config for a community search app, where only users' communities, where they belong to, are listed.
+// The object inside is called `allCommunities`, as this is what is required by the `CommunitySelectionSearch` component in `invenio-rdm-records`.
+// When used in `CommunitySelectionSearch`, set its prop `myCommunitiesEnabled` to `false`.
+const myApiConfigs = {
+  allCommunities: {
+    initialQueryState: { size: 5, page: 1, sortBy: "bestmatch" },
+    searchApi: {
+      axios: {
+        url: "/api/user/communities",
+        headers: { Accept: "application/vnd.inveniordm.v1+json" },
+      },
+    },
+    appId: "Oarepo.Communities.CommunitySelectionSearch.MyCommunities",
+    toggleText: i18next.t("Search in my communities"),
+  },
+};
+
 export function CommunitySelectionComponent({
   community = undefined,
   userCommunitiesMemberships = undefined,
   displaySelected = false,
   onCommunityChange,
-  apiConfigs = undefined,
   record = null,
   isInitialSubmission = true,
-  overriddenComponents = undefined,
   CommunityListItem = undefined,
   pagination = undefined,
   autofocus = undefined,
@@ -60,11 +76,10 @@ export function CommunitySelectionComponent({
       <Divider />
 
       <CommunitySelectionSearch
-        apiConfigs={apiConfigs}
+        apiConfigs={myApiConfigs}
         record={record}
         isInitialSubmission={isInitialSubmission}
-        overriddenComponents={overriddenComponents}
-        myCommunitiesEnabled={false} // Value `false` renders the search bar centered.
+        myCommunitiesEnabled={false} // We do not allow `myCommunities` here (the trick is that for us, `allCommunities` fetches user's communities only).
         CommunityListItem={CommunityListItem}
         pagination={pagination}
         autofocus={autofocus}
@@ -107,10 +122,8 @@ CommunitySelectionComponent.propTypes = {
   userCommunitiesMemberships: PropTypes.object,
   displaySelected: PropTypes.bool,
   onCommunityChange: PropTypes.func.isRequired,
-  apiConfigs: PropTypes.object,
   record: PropTypes.object,
   isInitialSubmission: PropTypes.bool,
-  overriddenComponents: PropTypes.object,
   CommunityListItem: PropTypes.elementType,
   pagination: PropTypes.bool,
   autofocus: PropTypes.bool,
