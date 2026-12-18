@@ -1,11 +1,10 @@
 // SPDX-FileCopyrightText: 2026 CESNET z.s.p.o.
 // SPDX-License-Identifier: MIT
 
-import React, { useState } from "react";
 import sanitizeHtml from "sanitize-html";
 import { i18next } from "@translations/oarepo_communities";
 import { useSelector } from "react-redux";
-import { Container, Header, Icon, Menu, Message } from "semantic-ui-react";
+import { Container, Header, Icon, Message } from "semantic-ui-react";
 import { Image } from "react-invenio-forms";
 import OrganizationsList from "@js/invenio_communities/organizations/OrganizationsList";
 
@@ -74,8 +73,6 @@ export function CommunityInfo() {
   const curationPolicy = sanitize(metadata?.curation_policy);
   const about = sanitize(metadata?.page || metadata?.description);
 
-  const [activeTab, setActiveTab] = useState(null);
-
   if (!community) {
     return (
       <Message
@@ -88,17 +85,17 @@ export function CommunityInfo() {
     );
   }
 
-  const tabs = [
+  const sections = [
     about && {
       key: "about",
       icon: "info",
-      label: i18next.t("About"),
+      title: i18next.t("About"),
       html: about,
     },
     curationPolicy && {
       key: "curation-policy",
       icon: "balance scale",
-      label: i18next.t("Curation policy"),
+      title: i18next.t("Curation policy"),
       html: curationPolicy,
     },
   ].filter(Boolean);
@@ -109,9 +106,6 @@ export function CommunityInfo() {
     metadata.type?.id;
 
   const organizations = metadata.organizations;
-
-  const currentTab = tabs.find((tab) => tab.key === activeTab) ?? tabs[0];
-
   return (
     <Container
       className="page-subheader-outer compact ml-0-mobile mr-0-mobile"
@@ -152,28 +146,17 @@ export function CommunityInfo() {
         </div>
       </Container>
 
-      {tabs.length > 0 && (
-        <>
-          <Menu secondary pointing role="tablist">
-            {tabs.map((tab) => (
-              <Menu.Item
-                key={tab.key}
-                role="tab"
-                active={currentTab.key === tab.key}
-                onClick={() => setActiveTab(tab.key)}
-              >
-                <Icon name={tab.icon} />
-                {tab.label}
-              </Menu.Item>
-            ))}
-          </Menu>
-          <div
-            role="tabpanel"
-            className="rel-mt-2 rel-mb-2"
-            dangerouslySetInnerHTML={{ __html: currentTab.html }}
-          />
-        </>
-      )}
+      {sections.map((section) => (
+        <section key={section.key} className="rel-mt-2 rel-mb-2">
+          <Header as="h4" dividing>
+            <Header.Content>
+              <Icon name={section.icon} size="small" />
+              {section.title}
+            </Header.Content>
+          </Header>
+          <div dangerouslySetInnerHTML={{ __html: section.html }} />
+        </section>
+      ))}
     </Container>
   );
 }
