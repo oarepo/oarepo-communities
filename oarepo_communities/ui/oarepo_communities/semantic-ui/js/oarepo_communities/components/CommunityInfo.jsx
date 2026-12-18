@@ -131,18 +131,15 @@ export function CommunityInfo() {
             <Header as="h2" className="mb-5">
               {metadata.title}
             </Header>
-            <div
-              className="flex align-items-center"
-              style={{ gap: "1.5rem", flexWrap: "wrap" }}
-            >
+            <div className="flex align-items-center mb-5 tablet computer only">
               {metadata.website && (
-                <span>
+                <span className="inline-computer mt-5 rel-mr-1">
                   <Icon name="linkify" />
                   {metadata.website}
                 </span>
               )}
               {typeLabel && (
-                <span>
+                <span className="inline-computer mt-5 rel-mr-1">
                   <Icon name="tag" />
                   {typeLabel}
                 </span>
