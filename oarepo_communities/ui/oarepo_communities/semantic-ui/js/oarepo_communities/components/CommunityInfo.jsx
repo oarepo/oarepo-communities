@@ -4,6 +4,7 @@ import { i18next } from "@translations/oarepo_communities";
 import { useSelector } from "react-redux";
 import { Container, Header, Icon, Menu, Message } from "semantic-ui-react";
 import { Image } from "react-invenio-forms";
+import OrganizationsList from "@js/invenio_communities/organizations/OrganizationsList";
 
 // Based on ALLOWED_HTML_TAGS / ALLOWED_HTML_ATTRS of invenio-config (invenio_config/default.py), plus the
 // extra tags needed for chemistry text (sub/sup) and small.
@@ -99,13 +100,14 @@ export function CommunityInfo() {
     },
   ].filter(Boolean);
 
-  const currentTab = tabs.find((tab) => tab.key === activeTab) ?? tabs[0];
-
   const typeLabel =
     community.ui?.type?.title_l10n ??
     metadata.type?.title?.en ??
     metadata.type?.id;
-  const organizations = metadata.organizations ?? [];
+
+  const organizations = metadata.organizations;
+
+  const currentTab = tabs.find((tab) => tab.key === activeTab) ?? tabs[0];
 
   return (
     <Container
@@ -142,27 +144,9 @@ export function CommunityInfo() {
                   {typeLabel}
                 </span>
               )}
-              {organizations.map((org) => (
-                <span key={org.id ?? org.name}>
-                  <Icon name="building outline" />
-                  {org.name}
-                  {org.id && (
-                    <a
-                      href={`https://ror.org/${org.id}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label="ROR"
-                    >
-                      <img
-                        src="/static/images/ror-icon.svg"
-                        alt="ROR"
-                        className="inline-id-icon ml-5"
-                        style={{ height: "1em" }}
-                      />
-                    </a>
-                  )}
-                </span>
-              ))}
+              <OrganizationsList
+                organizations={organizations}
+              ></OrganizationsList>
             </div>
           </div>
         </div>
