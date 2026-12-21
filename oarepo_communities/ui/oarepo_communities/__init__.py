@@ -16,7 +16,7 @@ from oarepo_ui.overrides import (
     UIComponent,
     UIComponentOverride,
 )
-from oarepo_ui.overrides.components import DisabledComponent, UIComponentImportMode
+from oarepo_ui.overrides.components import UIComponentImportMode
 from oarepo_ui.proxies import current_ui_overrides
 from oarepo_ui.resources.template_pages import (
     TemplatePageUIResource,
@@ -103,13 +103,6 @@ overrides_list.append(
         community_collection_endpoint,
         "InvenioAppRDM.CollectionsSearch.SearchBar.element",
         search_bar,
-    )
-)
-overrides_list.append(
-    UIComponentOverride(
-        "invenio_communities.communities_settings",
-        "InvenioCommunities.CommunityProfileForm.GridRow.DangerZone",
-        DisabledComponent,
     )
 )
 
