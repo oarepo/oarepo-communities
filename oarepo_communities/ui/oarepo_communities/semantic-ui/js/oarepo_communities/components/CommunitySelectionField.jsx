@@ -2,16 +2,19 @@
 // SPDX-License-Identifier: MIT
 
 import PropTypes from "prop-types";
-import { connect } from "react-redux";
+import { connect, useSelector } from "react-redux";
 import { changeSelectedCommunity as changeSelectedCommunityAction } from "@js/invenio_rdm_records/src/deposit/state/actions";
 import { CommunitySelection } from "./CommunitySelection";
 import { CommunityInfo } from "./CommunityInfo";
 
-function CommunitySelectionFieldComponent({
-  changeSelectedCommunity,
-  record,
-  readOnly = false,
-}) {
+function CommunitySelectionFieldComponent({ changeSelectedCommunity, record }) {
+  const community = useSelector(
+    (state) => state.deposit.editorState.selectedCommunity,
+  );
+
+  // If `readOnly` is `undefined`, no community was selected otherwise user has selected community already (`null` means no community selected deliberately by the user).
+  const readOnly = community !== undefined;
+
   if (readOnly) {
     return <CommunityInfo />;
   }
@@ -28,7 +31,6 @@ function CommunitySelectionFieldComponent({
 CommunitySelectionFieldComponent.propTypes = {
   changeSelectedCommunity: PropTypes.func.isRequired,
   record: PropTypes.object.isRequired,
-  readOnly: PropTypes.bool,
 };
 
 const mapDispatchToProps = (dispatch) => ({
