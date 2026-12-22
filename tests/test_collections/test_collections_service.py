@@ -20,7 +20,8 @@ These tests cover:
   ``COLLECTIONS_COMMUNITY_SLUG = None`` the configured community behaves
   like any other and is filtered by community;
 * **permissions**: the cross-community search still applies the caller's
-  read permissions, so an anonymous user does not see restricted records.
+  read permissions, so an anonymous user does not see restricted records, and
+  the stored collection size counts only public ones.
 
 The skip is implemented by ``GlobalCollectionsRecordsService`` in
 ``oarepo_communities.collections.services``.
@@ -32,6 +33,7 @@ from typing import TYPE_CHECKING
 
 from flask_principal import AnonymousIdentity
 from invenio_access.permissions import any_user, system_identity
+from invenio_rdm_records.collections.tasks import update_collections_size
 from invenio_rdm_records.proxies import (
     current_community_collections_service,
 )
@@ -343,6 +345,31 @@ def test_collection_search_respects_read_permissions(
     assert restricted["id"] not in anonymous_hits, (
         "An anonymous user must not see a restricted record — the global search must not bypass read permissions."
     )
+
+
+def test_collection_size_counts_only_public_records(
+    app,
+    communities_model,
+    community_owner,
+    other_community: Community,
+    restricted_community: Community,
+    collection_with_query: dict[str, Any],
+    published_record_with_community_factory: CreateCommunityRecordFn,
+    search_clear,
+) -> None:
+    """The stored size is shown to everyone, so it must not count restricted records."""
+    for community in (other_community, restricted_community):
+        published_record_with_community_factory(
+            community_owner.identity,
+            str(community.id),
+            additional_data={"metadata": {"title": COLLECTION_MARKER_TITLE}},
+        )
+    communities_model.Record.index.refresh()
+
+    update_collections_size()
+
+    collection = current_community_collections_service.read(community_owner.identity, id_=collection_with_query["id"])
+    assert collection.to_dict()[collection_with_query["id"]]["num_records"] == 1
 
 
 def test_global_enabled_false_disables_filter_skip(

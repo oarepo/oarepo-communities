@@ -8,6 +8,8 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any, override
 
 from flask import current_app
+from flask_principal import AnonymousIdentity
+from invenio_access.permissions import any_user, system_process
 from invenio_rdm_records.proxies import current_rdm_records_service
 from oarepo_rdm.services.service import OARepoCommunityRecordsService
 
@@ -42,6 +44,10 @@ class GlobalCollectionsRecordsService(OARepoCommunityRecordsService):
         if slug and current_app.config.get("COLLECTIONS_GLOBAL_ENABLED", False):
             community = self.community_cls.pid.resolve(community_id)
             if community.slug == slug:
+                if system_process in identity.provides:
+                    # update_collections_size stores this total and everyone can see it
+                    identity = AnonymousIdentity()
+                    identity.provides.add(any_user)
                 return current_rdm_records_service.search(
                     identity,
                     params=params or {},
