@@ -1169,3 +1169,24 @@ msgstr ""
 msgid ""
 "New request from '{user_name}' to join the community '{community_title}'"
 msgstr ""
+
+msgid "Search in my communities"
+msgstr ""
+
+msgid "Your record will be submitted as an individual deposit and will not belong to any community."
+msgstr ""
+
+msgid "Select community"
+msgstr ""
+
+msgid "Choice is permanent once you select a community!"
+msgstr ""
+
+msgid "No community needed?"
+msgstr ""
+
+msgid "You can also continue without selecting any community."
+msgstr ""
+
+msgid "Continue without community"
+msgstr ""

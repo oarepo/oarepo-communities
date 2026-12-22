@@ -1265,3 +1265,24 @@ msgstr "Spravovat komunitu"
 msgid ""
 "New request from '{user_name}' to join the community '{community_title}'"
 msgstr "Nová žádost '{user_name}' o přijetí do komunity '{community_title}'"
+
+msgid "Search in my communities"
+msgstr "Hledat v mých komunitách"
+
+msgid "Your record will be submitted as an individual deposit and will not belong to any community."
+msgstr "Váš záznam bude odeslán jako samostatný depozit a nebude patřit do žádné komunity."
+
+msgid "Select community"
+msgstr "Vyberte komunitu"
+
+msgid "Choice is permanent once you select a community!"
+msgstr "Volba je nevratná, jakmile vyberete komunitu!"
+
+msgid "No community needed?"
+msgstr "Nepotřebujete komunitu?"
+
+msgid "You can also continue without selecting any community."
+msgstr "Můžete také pokračovat bez výběru komunity."
+
+msgid "Continue without community"
+msgstr "Pokračovat bez komunity"
